@@ -1,0 +1,3 @@
+# QA del borrador — 20/12/2026
+Comprobación estática realizada: anclas válidas, identificadores únicos, idioma declarado, un H1, resumen desplegable nativo, ausencia de scripts, formularios, iframes, recursos externos, almacenamiento local y enlaces a juegos inexistentes. Contraste calculado de cuatro combinaciones principales: supera 4,5:1.
+Pendiente: comprobar render y controles en navegador real, con zoom y teclado, ancho iPad y móvil, Safari escolar y red DDLETB. El intento de abrir Chromium local no pudo arrancar porque el binario no estaba instalado. No constituye prueba responsive de extremo a extremo. No se ha activado GitHub Pages.
