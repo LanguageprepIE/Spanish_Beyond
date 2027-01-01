@@ -63,3 +63,20 @@ figure{margin:0}
 label,select{max-width:100%;min-width:0}
 .warm>*{min-width:0}
 @media(max-width:720px){.words div{padding:9px}.warm .placePhoto{aspect-ratio:2}.warm button{font-size:16px}.warm h2{font-size:1.28em}}
+.garden{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}
+.garden .panel{min-width:0}
+.tally{display:flex;justify-content:space-around;gap:4px;font-size:clamp(14px,1.6vw,19px);margin-bottom:10px}
+.excess{color:#aa271e;text-decoration:underline}
+.courtyard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 0;padding:4% 2% 9%;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(151deg,#d2b88a77,transparent 23% 69%,#99876230),radial-gradient(ellipse at 75% 15%,#fffef2,#f3e7d0 90%);box-shadow:inset 0 10px 20px #84501c25}
+.courtyard:after,.courtyard:before{content:"";position:absolute;inset:auto 0 0;height:5%;background:conic-gradient(from 45deg,#15658d 25%,#fff4d8 0 50%,#1d9491 0 75%,#fff4d8 0) 0 0/24px 24px;border-block:3px solid #134f78}
+.courtyard:before{inset:0 0 auto;height:2.5%;background:repeating-linear-gradient(90deg,#993f22,#e5945d 8px,#b14f28 22px,#7b331d 25px);border:0}
+.courtyard .planter{padding:0 1px 5px;background:none;border:0;min-width:0;align-self:start;display:grid;justify-items:center;gap:5px}
+.planter i{display:block;width:100%;aspect-ratio:4/3;background:url(flores.webp) no-repeat;background-size:400% 400%;filter:drop-shadow(3px 5px 3px #502d1240);transition:transform .15s}
+.planter:hover i{transform:translateY(-3px)}
+.planter span{font-size:clamp(14px,1.34vw,19px);background:#fffdf6;padding:4px 6px;border-radius:7px;line-height:1.2;box-shadow:0 2px 3px #603c2326;max-width:100%}
+.planter strong{display:block;color:#07655f}
+.masked strong{font-size:0}
+.masked strong:after{content:"…";font-size:16px}
+.empty i{position:relative}
+.empty i:after{content:"+";position:absolute;left:50%;top:6%;transform:translateX(-50%);border-radius:50%;background:#fff;color:#155346;width:1.5em;line-height:1.5em;border:1px dashed}
+@media(max-width:850px){.garden{grid-template-columns:1fr}.garden .realPatio img{max-height:135px}.garden .panel:first-child{font-size:16px}.garden .panel:last-child{padding:8px}.courtyard{gap:7px 0}.planter span{padding:3px 2px}}

@@ -93,6 +93,7 @@ function mapGame(){
 }
 const colours=['rose','gold','white'], stems=['roj','amarill','blanc'];
 const label=(n,c)=>['Un geranio ','Una rosa ','Dos geranios ','Dos rosas ','Una rosa ','Un geranio '][n]+(c<0?'…':stems[c]+['o','a','os','as','a','o'][n]);
+let masked=false;
 function patioGame(){
   const counts=colours.map((_,c)=>pots.filter(x=>x===c).length);
   const balanced=counts.every(x=>x===2);
@@ -101,9 +102,16 @@ function patioGame(){
   const won=balanced && (!level || vertical && (level===1 ?
     new Set(pots.slice(0,3)).size===3 :
     pots[0]===2 && pots[5]===2 && [0,1,3,4].every(n=>different(n,n+1))));
-  const cards=join(pots.map((c,n)=>btn('pot'+n,'<span>'+(c<0?'＋':['🔴','🟡','⚪'][c])+'</span>'+label(n,c),'tile '+(colours[c]||''))));
-  return [won,'<h2>El patio de los vecinos</h2><div class="realPatio">'+art(3)+credit(3)+'</div>Tap a planter to cycle through colours. Say the full phrase before the next player taps. A pair of flowers still counts as one planter.<p class="note">Use each colour twice. '+['The neighbours want a balanced colour scheme. Make a pattern of your choice.','Use all three colours in each row. No matching colours directly above each other.','The top left and bottom right corners must be white. Equal colours may only touch diagonally.'][level]+'</p>Before you finish, cover the endings with your hand. Can your partner say them?',
-    '<b>🔴 '+counts[0]+'/2 · 🟡 '+counts[1]+'/2 · ⚪ '+counts[2]+'/2</b><div class="grid" lang="es">'+cards+'</div>'+(balanced&&!won?'Counts are right. Check the positions.':'')];
+  const cards=join(pots.map((c,n)=>{
+    const x=(c+1)*100/3,y=[0,1,2,3,1,0][n]*100/3;
+    const phrase=c<0?label(n,c):label(n,c).replace(/(\S+)$/, '<strong>$1</strong>');
+    return btn('pot'+n,'<i aria-hidden="true" style="background-position:'+x+'% '+y+'%"></i><span>'+phrase+'</span>','planter '+(c<0?'empty':'planted'));
+  }));
+  const rule=['Make any pattern you like.','Every row needs all three colours. Different colours in each column.','White in the top left and bottom right. Matching colours can only touch diagonally.'][level];
+  const feedback=balanced&&!won?'Check the positions. Your colour totals are right.':counts.some(v=>v>2)?'One colour appears too often. Try changing a pot.':'';
+  return [won,'<h2>El patio de los vecinos</h2><div class="realPatio">'+art(3)+credit(3)+'</div>Tap a pot to change its flowers. Say the phrase aloud. Two flowers in one pot count as one choice.<p class="note">Use each colour twice. '+rule+'</p><p>Hide the colours in the phrases. Can your partner describe each pot?</p>'+btn('mask',masked?'Show colour words':'Hide colour words','','aria-pressed="'+masked+'"'),
+    '<div class="tally">'+join(counts.map((v,k)=>'<b class="'+(v>2?'excess':'')+'">'+['Red','Yellow','White'][k]+' '+v+'/2</b>'))+'</div><div class="courtyard '+(masked?'masked':'')+'" lang="es">'+cards+'</div><div role="status">'+feedback+'</div>'];
+
 }
 const likes=[[[0,1],[2,3],[0,4],[2,5]],[[1,3],[0,5],[2,4],[1,4]],[[5,3],[2,1],[4,0],[3,0]]];
 const events=['la música','las fotos','las flores','el baile','el helado','los tacos'], costs=[3,2,3,2,1,2];
@@ -117,12 +125,13 @@ function boatGame(){
     '<h2>'+budget()+(budget()===1?' ficha':' fichas')+' left</h2>Each stop costs tokens for the whole boat. Tap again to remove and refund.<div class="grid" lang="es">'+choices+'</div><p class="note">'+(stops.map(n=>events[n]).join(' → ')||'No stops yet')+'</p>★ Can you satisfy everyone with fewer stops?'];
 }
 function reset(){
+  masked=false;
   route=[8]; pots=Array(6).fill(-1); stops=[]; msg='';
 }
 function play(){
   const [won,brief,board]=[mapGame,patioGame,boatGame][id]();
-  return '<div class="row"><b>Round '+(level+1)+' / 3 · '+(teams?'Team '+(turn%teams+1):'Swap speaker and driver')+'</b>'+(id===1&&teams?btn('pass','Pass turn'):'')+btn('reset','Reset round')+'</div><div class="split"><section class="panel">'+brief+'</section><section class="panel">'+board+'<div role="status">'+msg+'</div></section></div>'+
-    (won?'<div class="row note"><b>¡Lo conseguimos! Explain one choice in Spanish.</b>'+btn('next',level===2?'Discover →':'Next round →','primary')+'</div>':'')+help('English word bank',session().help)+help('Extra challenge',session().extra);
+  return '<div class="row"><b>Round '+(level+1)+' / 3 · '+(teams?'Team '+(turn%teams+1):'Swap speaker and driver')+'</b>'+(id===1&&teams?btn('pass','Pass turn'):'')+btn('reset','Reset round')+'</div><div class="split '+(id===1?'garden':'')+'"><section class="panel">'+brief+'</section><section class="panel">'+board+'<div role="status">'+msg+'</div></section></div>'+
+    (won?'<div class="row note"><b>'+(id===1?'¡Qué bonito! Describe two pots to your partner.':'¡Lo conseguimos! Explain one choice in Spanish.')+'</b>'+btn('next',level===2?'Discover →':'Next round →','primary')+'</div>':'')+help('English word bank',session().help)+help('Extra challenge',session().extra);
 }
 function render(){
   if(id<0) return home();
@@ -160,6 +169,7 @@ app.addEventListener('click',e=>{
     case 'move': route.push(n); turn++; move=true; break;
     case 'undo': if(route.length>1){route.pop();turn=Math.max(0,turn-1)} move=true; break;
     case 'pass': turn++;move=true;break;
+    case 'mask': masked=!masked;move=true;break;
     case 'pot': pots[n]=(pots[n]+1)%3; turn+=Number(!teams); move=true; break;
     case 'stop':
       if(stops.includes(n)){stops=stops.filter(x=>x!==n);turn++}
