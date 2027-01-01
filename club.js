@@ -26,7 +26,7 @@ const sessions = [
     source:'https://ich.unesco.org/en/RL/fiesta-of-the-patios-in-cordova-00846',credit:'UNESCO',
     exit:'A new flower arrives. Describe two yellow daisies. Dos margaritas … (amarillo).',
     answer:'Dos margaritas amarillas.',
-    help:'geranio = geranium · rosa = rose · rojo = red · blanco = white · amarillo = yellow · arriba = top · abajo = bottom · juntos = together',
+    help:'patio = courtyard · maceta = flowerpot · flores = flowers · geranio = geranium · rosa = rose · rojo = red · blanco = white · amarillo = yellow · arriba = top · abajo = bottom · juntos = together',
     extra:'One designer turns away. Describe your layout so they can rebuild it from memory.'
   },
   {
@@ -40,18 +40,33 @@ const sessions = [
     source:'https://whc.unesco.org/en/list/412/',credit:'UNESCO',
     exit:'A new passenger likes boats. Speak as that passenger. Los barcos …',
     answer:'Me gustan los barcos.',
-    help:'flores = flowers · baile = dance · fotos = photos · helado = ice cream · fichas = tokens · por persona = per person',
+    help:'trajinera = canal boat · música = music · flores = flowers · baile = dance · fotos = photos · helado = ice cream · fichas = tokens · por persona = per person',
     extra:'Swap one stop. Who misses out? Invent a new passenger and speak as them.'
   }
 ];
 const join = a => a.join('');
+const photos=[
+ ['sevilla','Silhouettes on Triana Bridge at sunset','Puente_de_Triana_anochecer.jpg','Gzzz','3.0'],
+ ['cordoba','Flowerpots cascading from a balcony in Córdoba','Cordoba_patio_1.jpg','John Martin PERRY','3.0'],
+ ['mexico','Colourful trajineras moored on a canal in Xochimilco','Trajineras_en_Xochimilco.jpg','Ralibreros112','4.0'],
+ ['patio2','Rows of flowerpots hanging on a white courtyard wall in Córdoba','Cordoba_patio_2.jpg','John Martin PERRY','3.0']
+];
+const warmups=[
+ ['el puente|bridge;el cartel|poster;las luces|lights;las llaves|keys;el mercado|market;la plaza|square','¿Qué hay en el puente?','Hay …','Point and say what you see. Personas = people. Farolas = street lamps.'],
+ ['el patio|courtyard;la maceta|flowerpot;las flores|flowers;rojo|red;amarillo|yellow;blanco|white','¿De qué color son las flores?','Veo flores …','Point to a flower. Try “Veo flores rojas” (I see red flowers).'],
+ ['la trajinera|canal boat;la música|music;las fotos|photos;las flores|flowers;el baile|dance;el helado|ice cream','¿Qué te gusta más?','Me gusta … / Me gustan …','Choose a boat. Tell your partner what you would like on board.']
+];
 function art(i){
-  const scene = [
-    '<path d="M0 123H360V208H0" fill="#287c7a"/><path d="M-5 159 Q42 62 90 159 Q135 62 180 159 Q225 62 270 159 Q316 62 365 159 V96H-5" fill="#163937"/><path d="M0 90H360M24 176h93m110 8h79" stroke="#fff1bc" stroke-width="5"/>',
-    join([45,145,245].map((x,n)=>'<g transform="translate('+x+' 0)"><path d="M0 156V85a35 35 0 0 1 70 0V156" fill="#123533"/><path d="M9 123h52l-9 40H18" fill="#ef8759"/><circle cx="23" cy="107" r="16" fill="#81b888"/><circle cx="47" cy="113" r="15" fill="#428265"/><circle cx="36" cy="92" r="15" fill="'+['#ffb598','#ffda65','#fff'][n]+'"/></g>')),
-    '<path d="M0 126Q70 110 180 128T360 126V200H0" fill="#14675f"/><path d="M97 142V90a83 63 0 0 1 166 0v52" fill="none" stroke="#d54233" stroke-width="20"/><path d="M52 127h256l-32 35H84" fill="#ffda65"/><path d="M18 180h94m24-6h60m55 8h80" stroke="white" stroke-width="4"/>'
-  ][i];
-  return '<svg aria-hidden="true" viewBox="0 0 360 200"><rect width="360" height="200" fill="'+['#ef9362','#e7c89b','#8acbc8'][i]+'"/><circle cx="281" cy="54" r="36" fill="#fff1bc"/>'+scene+'</svg>';
+ const [file,alt]=photos[i];
+ return '<img class="placePhoto" src="'+file+'.webp" alt="'+alt+'">';
+}
+function credit(i){
+ const [file,alt,name,by,v]=photos[i];
+ return '<small class="credit"><a target="_blank" rel="noreferrer" href="https://commons.wikimedia.org/wiki/File:'+name+'">'+by+'</a> · <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/'+v+'/">CC BY-SA '+v+'</a> · resized</small>';
+}
+function warmup(i){
+ const [words,question,frame,prompt]=warmups[i];
+ return '<div class="split warm"><div><figure>'+art(i)+'<figcaption>'+credit(i)+'</figcaption></figure><h2 lang="es">'+question+'</h2><p>'+prompt+'</p><b lang="es">'+frame+'</b></div><section class="panel"><div class="row"><h2>Palabras clave</h2><button data-do="english" aria-pressed="false">Hide English</button></div><p>Read together. Hide the English and test a partner.</p><div class="words">'+join(words.split(';').map(pair=>{const [es,en]=pair.split('|');return '<div><b lang="es">'+es+'</b><span>'+en+'</span></div>'}))+'</div></section></div>';
 }
 let id=-1, step=0, teams=0, turn=0, level=0, route=[], pots=[], stops=[], msg='';
 const session=()=>sessions[id];
@@ -59,7 +74,7 @@ const btn=(action,label,cls='',attrs='')=>'<button data-do="'+action+'" class="'
 const help=(title,body)=>'<details><summary>'+title+'</summary><p>'+body+'</p></details>';
 function home(){
   app.className='';
-  app.innerHTML='<span class="tag">Wednesday lunch · 25 minutes · 2nd Year</span><h1 lang="es">¿Qué aventura te apetece?</h1><div class="row"><span>Choose any mission. No previous visits needed.</span><label>Mode <select id="mode">'+join([0,3,4,5].map(n=>'<option value="'+n+'" '+(n===teams?'selected':'')+'>'+(n?'Teacher Mode – Projector · '+n+' teams':'Student Mode · 2–3 players')+'</option>'))+'</select></label></div><div class="cards">'+join(sessions.map((s,i)=>'<article>'+art(i)+'<section><span class="tag">'+s.place+'</span><h2 lang="es">'+s.title+'</h2><p>'+s.intro+'</p><p><b>'+s.focus+'</b></p>'+btn('start'+i,'Play ↗','primary')+'</section></article>'))+'</div>'+help('Teacher guide · 15–20 students','Set the mode above. Use one iPad per pair or trio, or project a single board. With a projector, give every team 15 seconds to agree before the named team speaks and you tap. Rotate speakers. No individual scores.<br><br>0–3 min · Form groups and model a line. 3–18 · Play three rounds, about five minutes each. 18–23 · Compare strategies, explore the place and notice the grammar. 23–25 · Everyone says a new sentence before the reveal. Use the phase buttons to move on at any point.');
+  app.innerHTML='<span class="tag">Wednesday lunch · 25 minutes · 2nd Year</span><h1 lang="es">¿Qué aventura te apetece?</h1><div class="row"><span>Choose any mission. No previous visits needed.</span><label>Mode <select id="mode">'+join([0,3,4,5].map(n=>'<option value="'+n+'" '+(n===teams?'selected':'')+'>'+(n?'Teacher Mode – Projector · '+n+' teams':'Student Mode · 2–3 players')+'</option>'))+'</select></label></div><div class="cards">'+join(sessions.map((s,i)=>'<article>'+art(i)+credit(i)+'<section><span class="tag">'+s.place+'</span><h2 lang="es">'+s.title+'</h2><p>'+s.intro+'</p><p><b>'+s.focus+'</b></p>'+btn('start'+i,'Play ↗','primary')+'</section></article>'))+'</div>'+help('Teacher guide · 15–20 students','Set the mode above. Use one iPad per pair or trio, or project a single board. With a projector, give every team 15 seconds to agree before the named team speaks and you tap. Rotate speakers. No individual scores.<br><br>0–3 min · Form groups and model a line. 3–18 · Play three rounds, about five minutes each. 18–23 · Compare strategies, explore the place and notice the grammar. 23–25 · Everyone says a new sentence before the reveal. Use the phase buttons to move on at any point.');
 }
 const places=['el parque','el mercado','la estación','el teatro','el museo','el puente','la torre','la plaza','la oficina','la fuente','el hotel','el café'];
 const targets=[[1,6],[0,11,2],[3,0,9]];
@@ -74,7 +89,7 @@ function mapGame(){
     return btn('move'+n,'<span>'+token+'</span>'+p,n===here?'here':'',adjacent&&left&&!won?'':'disabled');
   }));
   return [won,'<h2>¿Dónde está el cartel?</h2>Start at la oficina. Collect everything by visiting its location. Finish at la plaza. Move one square at a time, never diagonally. The map is fictional.<p class="note" lang="es">Hay un cartel. '+join(goals.map((n,k)=>'<br>'+(route.includes(n)?'✓ ':'')+items[k]+' en '+places[n]+'.'))+'</p>Say the destination before tapping. “La torre está aquí.”',
-  '<b>'+left+' pasos · '+(route.length-1)+' used</b><div class="grid map" lang="es">'+board+'</div>'+btn('undo','↶ Undo')+(left||won?'':' Out of steps. Undo a move or reset.')];
+  '<b>'+left+(left===1?' paso · ':' pasos · ')+(route.length-1)+' used</b><div class="grid map" lang="es">'+board+'</div>'+btn('undo','↶ Undo')+(left||won?'':' Out of steps. Undo a move or reset.')];
 }
 const colours=['rose','gold','white'], stems=['roj','amarill','blanc'];
 const label=(n,c)=>['Un geranio ','Una rosa ','Dos geranios ','Dos rosas ','Una rosa ','Un geranio '][n]+(c<0?'…':stems[c]+['o','a','os','as','a','o'][n]);
@@ -87,7 +102,7 @@ function patioGame(){
     new Set(pots.slice(0,3)).size===3 :
     pots[0]===2 && pots[5]===2 && [0,1,3,4].every(n=>different(n,n+1))));
   const cards=join(pots.map((c,n)=>btn('pot'+n,'<span>'+(c<0?'＋':['🔴','🟡','⚪'][c])+'</span>'+label(n,c),'tile '+(colours[c]||''))));
-  return [won,'<h2>El patio de los vecinos</h2>Tap a planter to cycle through colours. Say the full phrase before the next player taps. A pair of flowers still counts as one planter.<p class="note">Use each colour twice. '+['The neighbours want a balanced colour scheme. Make a pattern of your choice.','Use all three colours in each row. No matching colours directly above each other.','The top left and bottom right corners must be white. Equal colours may only touch diagonally.'][level]+'</p>Before you finish, cover the endings with your hand. Can your partner say them?',
+  return [won,'<h2>El patio de los vecinos</h2><div class="realPatio">'+art(3)+credit(3)+'</div>Tap a planter to cycle through colours. Say the full phrase before the next player taps. A pair of flowers still counts as one planter.<p class="note">Use each colour twice. '+['The neighbours want a balanced colour scheme. Make a pattern of your choice.','Use all three colours in each row. No matching colours directly above each other.','The top left and bottom right corners must be white. Equal colours may only touch diagonally.'][level]+'</p>Before you finish, cover the endings with your hand. Can your partner say them?',
     '<b>🔴 '+counts[0]+'/2 · 🟡 '+counts[1]+'/2 · ⚪ '+counts[2]+'/2</b><div class="grid" lang="es">'+cards+'</div>'+(balanced&&!won?'Counts are right. Check the positions.':'')];
 }
 const likes=[[[0,1],[2,3],[0,4],[2,5]],[[1,3],[0,5],[2,4],[1,4]],[[5,3],[2,1],[4,0],[3,0]]];
@@ -99,7 +114,7 @@ function boatGame(){
   const guests=join(likes[level].map((pair,k)=>'<div class="guest '+(happy[k]?'happy':'')+'"><i class="face" style="background-position:'+['0 0','100% 0','0 100%','100% 100%'][k]+'"></i><div><b>'+['Vera','Nico','Lola','Sol'][k]+(happy[k]?' ✓':'')+'</b> '+pair.map(preference).join(' ')+'</div></div>'));
   const choices=join(events.map((e,n)=>btn('stop'+n,e+' · '+costs[n],'','aria-pressed="'+stops.includes(n)+'"')));
   return [happy.every(Boolean),'<h2>¿Qué te gusta?</h2>Read a passenger’s lines aloud. Each needs at least one favourite. Agree a plan before choosing stops.<div lang="es">'+guests+'</div>',
-    '<h2>'+budget()+' fichas left</h2>Each stop costs tokens for the whole boat. Tap again to remove and refund.<div class="grid" lang="es">'+choices+'</div><p class="note">'+(stops.map(n=>events[n]).join(' → ')||'No stops yet')+'</p>★ Can you satisfy everyone with fewer stops?'];
+    '<h2>'+budget()+(budget()===1?' ficha':' fichas')+' left</h2>Each stop costs tokens for the whole boat. Tap again to remove and refund.<div class="grid" lang="es">'+choices+'</div><p class="note">'+(stops.map(n=>events[n]).join(' → ')||'No stops yet')+'</p>★ Can you satisfy everyone with fewer stops?'];
 }
 function reset(){
   route=[8]; pots=Array(6).fill(-1); stops=[]; msg='';
@@ -114,19 +129,24 @@ function render(){
   const s=session();
   const examples='<div class="note" lang="es">'+s.examples.join('<br>')+'</div>';
   const content=[
-    ()=>'<div class="split"><div>'+art(id)+'</div><div><h2 lang="es">'+s.hook+'</h2><p>'+s.intro+'</p>Try saying these together.'+examples+btn('step1','Play →','primary')+'</div></div>'+help('English word bank',s.help),
+    ()=>warmup(id)+'<div class="split panel"><div><h2 lang="es">'+s.hook+'</h2><p>'+s.intro+'</p></div><div>Try saying these together.'+examples+btn('step1','Play →','primary')+'</div></div>'+help('English word bank',s.help),
     play,
-    ()=>'<div class="split"><section class="panel"><h2>What changes?</h2>'+examples+help('Reveal the pattern',s.rule)+'<p>In pairs, change one noun. What else has to change?</p></section><section class="panel"><h2>'+s.place+'</h2><p>'+s.culture+'</p><a href="'+s.source+'" target="_blank" rel="noreferrer">Source · '+s.credit+' ↗</a></section></div>'+btn('step3','Final question →','primary'),
+    ()=>'<div class="split"><section class="panel"><h2>What changes?</h2>'+examples+help('Reveal the pattern',s.rule)+'<p>In pairs, change one noun. What else has to change?</p></section><section class="panel"><h2>'+s.place+'</h2>'+art(id===1?3:id)+credit(id===1?3:id)+'<p>'+s.culture+'</p><a href="'+s.source+'" target="_blank" rel="noreferrer">Source · '+s.credit+' ↗</a></section></div>'+btn('step3','Final question →','primary'),
     ()=>'<section class="panel"><h2>'+s.exit+'</h2><p>Everyone speaks to a partner. Then check together.</p>'+help('Check a possible answer',s.answer+'<br>'+s.rule)+btn('home','Back to the club','primary')+'</section>'
   ][step]();
   app.className=teams?'project':'';
-  app.innerHTML='<div class="row"><span class="tag">'+s.place+' · '+s.focus+'</span>'+btn('leave','Exit mission')+'</div><h1 lang="es">'+s.title+'</h1><b>By the end, I can '+s.goal+'</b><nav class="phase">'+join(['Hook · 3 min','Play · 15 min','Discover · 5 min','Exit · 2 min'].map((name,n)=>btn('step'+n,name,'','aria-pressed="'+(step===n)+'"')))+'</nav>'+content;
+  app.innerHTML='<div class="row"><span class="tag">'+s.place+' · '+s.focus+'</span>'+btn('leave','Exit mission')+'</div><h1 lang="es">'+s.title+'</h1><b>By the end, I can '+s.goal+'</b><nav class="phase">'+join(['Words · 3 min','Play · 15 min','Discover · 5 min','Exit · 2 min'].map((name,n)=>btn('step'+n,name,'','aria-pressed="'+(step===n)+'"')))+'</nav>'+content;
 }
 app.addEventListener('change',e=>{if(e.target.id==='mode') teams=Number(e.target.value)});
 app.addEventListener('click',e=>{
   const button=e.target.closest('button');
   if(!button) return;
   const action=button.dataset.do;
+  if(action==='english'){
+    const hidden=app.querySelector('.words').classList.toggle('covered');
+    button.textContent=hidden?'Show English':'Hide English';
+    button.setAttribute('aria-pressed',String(hidden));return;
+  }
   const n=Number(action.replace(/^\D+/,''));
   const opened=[...app.querySelectorAll('details')].map(d=>d.open);
   let move=false;

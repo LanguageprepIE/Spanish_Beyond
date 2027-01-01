@@ -48,3 +48,18 @@ nav.phase{margin:12px 0}
 .phase button{flex:1;font-size:.83em;padding:5px}
 @media(max-width:850px){.cards{gap:7px}article section{padding:12px}.panel{padding:12px}}
 @media(max-width:720px){.split,.cards{grid-template-columns:1fr}.phase button{flex-basis:40%}header span{display:none}.project{font-size:1em}.map button{padding:4px 1px}}
+.placePhoto{width:100%;display:block;aspect-ratio:3/2;object-fit:cover;border-radius:15px}
+article .placePhoto{border-radius:0}
+.credit{display:block;font:normal 12px/1.5 system-ui;color:#42605c;margin:5px 0 12px}
+article .credit{margin:6px 12px 0}
+figure{margin:0}
+.warm h2{margin:0 0 8px}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.words div{border-radius:12px;padding:12px;background:#edf3ec;overflow-wrap:anywhere}
+.words span{display:block;font-size:.88em;color:#385854}
+.covered span{visibility:hidden}
+.realPatio .placePhoto{aspect-ratio:2.6;object-position:center 45%}
+.panel .placePhoto[src="patio2.webp"]{object-position:center 35%}
+label,select{max-width:100%;min-width:0}
+.warm>*{min-width:0}
+@media(max-width:720px){.words div{padding:9px}.warm .placePhoto{aspect-ratio:2}.warm button{font-size:16px}.warm h2{font-size:1.28em}}
